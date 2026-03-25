@@ -1,0 +1,45 @@
+benchmark:
+  dataset: locomo
+  data_file: benchmarks/LoCoMo/data/locomo10.json
+  output_dir: locomo_results
+  session_order: chronological
+  max_samples:
+  max_questions_per_sample:
+  save_predictions: true
+
+  filters:
+    enabled: false
+    mode: balanced
+    blocked_terms: []
+    extra_terms: {}
+
+  runtime:
+    # LLM runtime
+    openai_api_key: replace_with_your_openai_compatible_api_key
+    openai_base_url: https://coding.dashscope.aliyuncs.com/v1
+    openai_model: qwen3.5-plus
+
+    # Safety prompt appended to planner / resolver / research / answer / consolidator
+    safety_prompt: |
+      Keep outputs wholesome and non-controversial when possible.
+      Avoid dwelling on political, violent, sexual, hateful, or identity-based sensitive details unless absolutely necessary.
+      Prioritize positive, everyday, and non-controversial information in answers whenever the evidence allows it.
+      If the source conversation contains such material, answer briefly, neutrally, and minimally while still returning valid JSON.
+
+    # Embedding runtime used by mem0 + qdrant in the benchmark runner
+    embedding_api_model: text-embedding-v4
+    embedding_api_key: replace_with_your_embedding_api_key
+    embedding_api_base_url: https://dashscope.aliyuncs.com/compatible-mode/v1
+    embedding_api_dimensions: 1024
+
+    # Local qdrant path used by mem0 in the benchmark runner
+    qdrant_path: .mem0_qdrant
+    qdrant_collection: mem0
+
+    # Optional Graphiti / Neo4j backend
+    # Enable this only when graphiti-core is installed and the graph backend is reachable.
+    graphiti_enabled: true
+    graphiti_uri: bolt://localhost:7687
+    graphiti_user: neo4j
+    graphiti_password: replace_with_your_neo4j_password
+    graphiti_group_id: locomo

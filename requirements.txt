@@ -1,0 +1,16 @@
+mem0ai
+outlines
+openai
+dateparser
+python-dotenv
+pyyaml
+graphiti-core
+langgraph-checkpoint-redis
+redis
+sentence-transformers
+bertopic
+hdbscan
+networkx
+mteb
+langchain-openai
+langgraph-supervisor

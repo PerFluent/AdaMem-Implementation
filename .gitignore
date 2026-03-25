@@ -1,0 +1,16 @@
+.env
+.venv/
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+
+.mem0_qdrant/
+.neo4j_data/
+locomo_results/
+
+*.pyc
+*.pyo
+*.pyd
+
+.DS_Store
+Thumbs.db

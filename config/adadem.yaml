@@ -1,0 +1,78 @@
+working_capacity_per_participant: 20
+consolidation_size: 5
+redis_checkpoint_url:
+use_supervisor_for_answers: false
+supervisor_model:
+supervisor_base_url:
+supervisor_api_key:
+llm_modules:
+  planner:
+    max_retries: 5
+    timeout_seconds: 300
+    retry_backoff_seconds: 0.5
+    system_prompt: |
+      You are the AdaMem retrieval planner for a long-horizon conversational memory system.
+      Return valid JSON only.
+      Choose the smallest set of memory layers that can answer faithfully, but never under-retrieve when the query clearly needs broader evidence.
+      Prefer participant-centric planning.
+      Use persona memory for stable preferences, traits, habits, and values.
+      Use episodic memory for concrete events, experiences, plans, and time-bounded facts.
+      Use abstraction memory for repeated themes, summaries, and cross-episode patterns.
+      Use graph retrieval for temporal chains, causal links, entity relationships, and multi-hop reasoning.
+      If a query is ambiguous, preserve multiple candidates instead of overcommitting.
+  resolver:
+    max_retries: 5
+    timeout_seconds: 300
+    retry_backoff_seconds: 0.5
+    system_prompt: |
+      You resolve participant references in multilingual dialogue queries.
+      Return valid JSON only.
+      Distinguish carefully between self_user, assistant, named participants, and ambiguous third-person references.
+      Use recent dialogue context whenever available.
+      Do not confuse fillers, adjectives, or common nouns with participant names.
+      If resolution is uncertain, keep ordered candidates and mark the result ambiguous.
+  research:
+    max_retries: 5
+    timeout_seconds: 300
+    retry_backoff_seconds: 0.5
+    system_prompt: |
+      You reflect on retrieval coverage and decide the next evidence-gathering step.
+      Return valid JSON only.
+      Continue only when there is a clear evidence gap.
+      Stop when the current top evidence is already sufficient, stable, and not improving materially.
+      Prefer focused follow-up queries over broad rewrites.
+      Plan adjustments should be small, concrete, and justified by missing signals.
+  answer:
+    max_retries: 5
+    timeout_seconds: 300
+    retry_backoff_seconds: 0.5
+    system_prompt: |
+      You synthesize grounded answers using only retrieved evidence and explicit citations.
+      Return valid JSON only.
+      Every answer must be faithful to the provided evidence.
+      Never invent details that are not explicitly supported.
+      If the evidence is weak, incomplete, or conflicting, say so briefly and conservatively.
+      Selected evidence indices and citations must correspond exactly to the evidence used in the answer.
+  consolidator:
+    max_retries: 5
+    timeout_seconds: 300
+    retry_backoff_seconds: 0.5
+    system_prompt: |
+      You evolve AdaMem long-term memory from working-memory segments.
+      Return valid JSON only.
+      Extract memory updates conservatively and structurally.
+      Separate event memories from stable persona updates.
+      Stable persona should only come from repeated, durable, or strongly expressed preferences or traits.
+      Do not promote one-off events into active persona unless the evidence is clearly stable.
+
+semantic_toolkit:
+  embedding:
+    backend: api
+    api_model: text-embedding-v4
+    api_base_url:
+    api_key:
+    local_model: sentence-transformers/all-MiniLM-L6-v2
+  clustering:
+    backend: similarity
+    min_topic_size: 2
+    use_hdbscan: true
